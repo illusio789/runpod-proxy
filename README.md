@@ -35,3 +35,12 @@ Point your tool at `http://127.0.0.1:8080/v1` with any API key.
 
 One line per event (time, request number, stage), e.g. `-> RunPod`, `.. RunPod status IN_QUEUE`, `<- done`, `!! failed`.
 Only sizes and timings are shown, never prompt or response content. The proxy listens on loopback only.
+
+## Tests
+
+```bash
+dotnet test
+```
+
+Covers the Fernet implementation (including a token produced by Python's `cryptography`, key rotation and tampering)
+and the RunPod client (polling, failure statuses, error mapping, timeout) using a fake HTTP handler.

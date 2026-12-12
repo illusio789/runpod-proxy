@@ -19,7 +19,8 @@ try
 {
     fernet = new Fernet(Need("PAYLOAD_KEY"));
     var timeout = int.TryParse(Environment.GetEnvironmentVariable("RUNPOD_TIMEOUT_SECONDS"), out var t) ? t : 600;
-    runpod = new RunPodClient(Need("RUNPOD_API_KEY"), Need("RUNPOD_ENDPOINT_ID"), TimeSpan.FromSeconds(timeout));
+    runpod = new RunPodClient(Need("RUNPOD_API_KEY"), Need("RUNPOD_ENDPOINT_ID"), TimeSpan.FromSeconds(timeout),
+        Environment.GetEnvironmentVariable("RUNPOD_BASE_URL") ?? "https://api.runpod.ai");
 }
 catch (Exception e) when (e is InvalidOperationException or FormatException)
 {
