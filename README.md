@@ -29,12 +29,16 @@ Point your tool at `http://127.0.0.1:8080/v1` with any API key.
 - `POST /v1/chat/completions` (`messages`, `max_tokens`/`max_completion_tokens`, `temperature`, `top_p`, `response_format`).
   `stream: true` is accepted but the reply arrives as a single chunk, as the encrypted route returns whole answers.
   `usage` is zeros (not available on the encrypted route). `stop`, `n`, `seed` etc. are ignored by the handler's encrypted route.
+- `POST /v1/completions` (`prompt` string, same sampling fields; replies in `text_completion` format).
+  Either endpoint accepts `messages` or `prompt`. `stop` sequences are applied by the proxy (the handler ignores them).
 - `GET /v1/models`
 
 ## SillyTavern
 
-Connection profile: API **Chat Completion** → source **Custom (OpenAI-compatible)**, custom endpoint
-`http://127.0.0.1:8080/v1`, any API key. Do not use the Text Completion API (it calls `/v1/completions`, which is not supported).
+Either API mode works: **Chat Completion** (source *Custom (OpenAI-compatible)*) or **Text Completion**
+(type *Generic (OpenAI-compatible)*). Server/endpoint URL: `http://127.0.0.1:8080/v1`, any API key.
+Note that with Text Completion the handler does no chat templating for a bare `prompt` beyond wrapping it as one user message,
+so Chat Completion usually gives better results with an instruct model like Mistral.
 SillyTavern's server makes the call, so if it runs in Docker, `127.0.0.1` is the container itself: set `PROXY_HOST=0.0.0.0`
 and use `http://host.docker.internal:8080/v1`.
 
