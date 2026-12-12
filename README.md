@@ -19,7 +19,7 @@ dotnet run --project src/RunPodProxy
 
 Generate a key with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
 
-Optional: `PROXY_PORT` (default 8080), `RUNPOD_TIMEOUT_SECONDS` (default 600; cold starts can take minutes),
+Optional: `PROXY_PORT` (default 8080), `PROXY_HOST` (default `127.0.0.1`; use `0.0.0.0` if the client runs in Docker or on another machine), `RUNPOD_TIMEOUT_SECONDS` (default 600; cold starts can take minutes),
 `MODEL_NAME` (shown by `/v1/models`).
 
 Point your tool at `http://127.0.0.1:8080/v1` with any API key.
@@ -30,6 +30,13 @@ Point your tool at `http://127.0.0.1:8080/v1` with any API key.
   `stream: true` is accepted but the reply arrives as a single chunk, as the encrypted route returns whole answers.
   `usage` is zeros (not available on the encrypted route). `stop`, `n`, `seed` etc. are ignored by the handler's encrypted route.
 - `GET /v1/models`
+
+## SillyTavern
+
+Connection profile: API **Chat Completion** → source **Custom (OpenAI-compatible)**, custom endpoint
+`http://127.0.0.1:8080/v1`, any API key. Do not use the Text Completion API (it calls `/v1/completions`, which is not supported).
+SillyTavern's server makes the call, so if it runs in Docker, `127.0.0.1` is the container itself: set `PROXY_HOST=0.0.0.0`
+and use `http://host.docker.internal:8080/v1`.
 
 ## Console output
 

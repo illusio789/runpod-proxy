@@ -6,7 +6,7 @@ using RunPodProxy;
 // Local OpenAI-compatible proxy: plaintext in from the local tool, Fernet-encrypted to RunPod,
 // decrypted on the way back. Configure with environment variables:
 //   RUNPOD_API_KEY, RUNPOD_ENDPOINT_ID, PAYLOAD_KEY (same value as the endpoint secret),
-//   PROXY_PORT (default 8080), RUNPOD_TIMEOUT_SECONDS (default 600), MODEL_NAME (reported by /v1/models)
+//   PROXY_PORT (default 8080), PROXY_HOST (default 127.0.0.1), RUNPOD_TIMEOUT_SECONDS (default 600), MODEL_NAME (reported by /v1/models)
 
 static string Need(string name) =>
     Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : throw new InvalidOperationException($"Missing environment variable {name}.");
@@ -30,12 +30,23 @@ catch (Exception e) when (e is InvalidOperationException or FormatException)
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders(); // we print our own activity lines
-builder.WebHost.UseUrls($"http://127.0.0.1:{port}"); // loopback only
+// Loopback only by default; set PROXY_HOST=0.0.0.0 if the client runs in Docker/another machine.
+var host = Environment.GetEnvironmentVariable("PROXY_HOST") ?? "127.0.0.1";
+builder.WebHost.UseUrls($"http://{host}:{port}");
 var app = builder.Build();
 
 var counter = 0;
 void Log(int id, string msg) =>
     Console.WriteLine($"{DateTime.Now:HH:mm:ss} #{id,-4} {msg}");
+
+// Log every request that isn't handled (and logged) by the chat endpoint, so a wrong URL/path is visible.
+app.Use(async (ctx, next) =>
+{
+    await next();
+    if (ctx.Request.Path != "/v1/chat/completions")
+        Console.WriteLine($"{DateTime.Now:HH:mm:ss} HTTP  {ctx.Request.Method} {ctx.Request.Path} -> {ctx.Response.StatusCode}" +
+            (ctx.Response.StatusCode == 404 ? "  (not supported; only /v1/chat/completions and /v1/models)" : ""));
+});
 
 app.MapGet("/v1/models", () => Results.Json(new
 {
@@ -112,7 +123,7 @@ app.MapPost("/v1/chat/completions", async (HttpRequest req, CancellationToken ct
 
 app.Lifetime.ApplicationStarted.Register(() =>
 {
-    Console.WriteLine($"RunPod encrypting proxy listening on http://127.0.0.1:{port}/v1  (model: {model})");
+    Console.WriteLine($"RunPod encrypting proxy listening on http://{host}:{port}/v1  (model: {model})");
     Console.WriteLine("Point your tool's OpenAI base URL at it (any API key). Activity is shown below; Ctrl+C to quit.");
     Console.WriteLine();
 });
