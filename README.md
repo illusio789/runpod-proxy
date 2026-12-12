@@ -1,0 +1,37 @@
+# runpod-proxy
+
+A small C# console app that sits between a local tool and
+[runpod-private-llm-handler](https://github.com/illusio789/runpod-private-llm-handler).
+Your tool talks plain OpenAI-style HTTP to `127.0.0.1`; the proxy Fernet-encrypts the
+messages before they go to RunPod and decrypts the reply, so RunPod never stores your
+prompts or completions in plaintext.
+
+## Run
+
+Requires the .NET 8 SDK.
+
+```bash
+export RUNPOD_API_KEY=...        # RunPod API key
+export RUNPOD_ENDPOINT_ID=...    # serverless endpoint id
+export PAYLOAD_KEY=...           # same Fernet key(s) as the endpoint secret (comma-separated; first encrypts)
+dotnet run --project src/RunPodProxy
+```
+
+Generate a key with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+
+Optional: `PROXY_PORT` (default 8080), `RUNPOD_TIMEOUT_SECONDS` (default 600; cold starts can take minutes),
+`MODEL_NAME` (shown by `/v1/models`).
+
+Point your tool at `http://127.0.0.1:8080/v1` with any API key.
+
+## Supported
+
+- `POST /v1/chat/completions` (`messages`, `max_tokens`/`max_completion_tokens`, `temperature`, `top_p`, `response_format`).
+  `stream: true` is accepted but the reply arrives as a single chunk, as the encrypted route returns whole answers.
+  `usage` is zeros (not available on the encrypted route). `stop`, `n`, `seed` etc. are ignored by the handler's encrypted route.
+- `GET /v1/models`
+
+## Console output
+
+One line per event (time, request number, stage), e.g. `-> RunPod`, `.. RunPod status IN_QUEUE`, `<- done`, `!! failed`.
+Only sizes and timings are shown, never prompt or response content. The proxy listens on loopback only.
