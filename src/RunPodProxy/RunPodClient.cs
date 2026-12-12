@@ -15,19 +15,23 @@ public sealed class RunPodClient
     private readonly HttpClient _http;
     private readonly string _base;
     private readonly TimeSpan _timeout;
+    private readonly TimeSpan _pollInterval;
 
-    public RunPodClient(string apiKey, string endpointId, TimeSpan timeout)
+    public RunPodClient(string apiKey, string endpointId, TimeSpan timeout,
+        string baseUrl = "https://api.runpod.ai", HttpMessageHandler? handler = null, TimeSpan? pollInterval = null)
     {
-        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+        _http = handler is null ? new HttpClient() : new HttpClient(handler);
+        _http.Timeout = TimeSpan.FromSeconds(120);
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-        _base = $"{Environment.GetEnvironmentVariable("RUNPOD_BASE_URL")?.TrimEnd('/') ?? "https://api.runpod.ai"}/v2/{Uri.EscapeDataString(endpointId)}";
+        _base = $"{baseUrl.TrimEnd('/')}/v2/{Uri.EscapeDataString(endpointId)}";
         _timeout = timeout;
+        _pollInterval = pollInterval ?? TimeSpan.FromSeconds(2);
     }
 
     /// <summary>Runs a job and returns the first output item (the handler yields [{"encrypted": ...}]).</summary>
     public async Task<JsonNode> RunAsync(JsonObject input, Action<string> onStatus, CancellationToken ct)
     {
-        var job = await SendAsync(HttpMethod.Post, "/runsync", new JsonObject { ["input"] = input }, ct);
+        var job = await SendAsync(HttpMethod.Post, "/runsync", new JsonObject { ["input"] = input.DeepClone() }, ct);
         var deadline = DateTime.UtcNow + _timeout;
 
         // /runsync returns early (IN_QUEUE / IN_PROGRESS) when the worker is cold; poll /status.
@@ -45,7 +49,7 @@ public sealed class RunPodClient
                     throw new RunPodException($"RunPod job {status}.");
                 case "IN_QUEUE" or "IN_PROGRESS":
                     if (DateTime.UtcNow > deadline) throw new RunPodException("Timed out waiting for RunPod.", 504);
-                    await Task.Delay(TimeSpan.FromSeconds(2), ct);
+                    await Task.Delay(_pollInterval, ct);
                     var id = job["id"]?.GetValue<string>() ?? throw new RunPodException("RunPod response had no job id.");
                     job = await SendAsync(HttpMethod.Get, $"/status/{Uri.EscapeDataString(id)}", null, ct);
                     break;

@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{4E6A2BE8-16F8-402F-B95F-B4B0167EA802}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RunPodProxy", "src\RunPodProxy\RunPodProxy.csproj", "{59C31EF4-EE2C-4411-800C-75B111728A17}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D6D16667-0EF7-4627-B6AC-9EAF46BA338D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RunPodProxy.Tests", "tests\RunPodProxy.Tests\RunPodProxy.Tests.csproj", "{845400FF-480B-4FF6-8CD8-0F711CA850AE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{59C31EF4-EE2C-4411-800C-75B111728A17}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59C31EF4-EE2C-4411-800C-75B111728A17}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59C31EF4-EE2C-4411-800C-75B111728A17}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59C31EF4-EE2C-4411-800C-75B111728A17}.Release|Any CPU.Build.0 = Release|Any CPU
+		{845400FF-480B-4FF6-8CD8-0F711CA850AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{845400FF-480B-4FF6-8CD8-0F711CA850AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{845400FF-480B-4FF6-8CD8-0F711CA850AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{845400FF-480B-4FF6-8CD8-0F711CA850AE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{59C31EF4-EE2C-4411-800C-75B111728A17} = {4E6A2BE8-16F8-402F-B95F-B4B0167EA802}
+		{845400FF-480B-4FF6-8CD8-0F711CA850AE} = {D6D16667-0EF7-4627-B6AC-9EAF46BA338D}
+	EndGlobalSection
+EndGlobal
